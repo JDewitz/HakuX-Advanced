@@ -76,12 +76,23 @@ private val SECTIONS: List<Pair<Int, List<Overridable>>> = listOf(
 
 /** One game's settings: each follows the app's until the game overrides it. */
 @Composable
-fun GameSettingsScreen(gameKey: String, title: String, onBack: () -> Unit, onAdvanced: () -> Unit) {
+fun GameSettingsScreen(gameKey: String, title: String, onBack: () -> Unit, onAdvanced: () -> Unit, graphicsOnly: Boolean = false) {
   val context = LocalContext.current
   val prefs = remember { AppPrefs(context) }
   val overrides = remember(gameKey) { GameOverrides(context, gameKey) }
   val values = remember(gameKey) {
     mutableStateMapOf<GameSetting, String?>().apply { GameSetting.entries.forEach { put(it, overrides[it]) } }
+  }
+  val shownSections = if (graphicsOnly) SECTIONS.filter { it.first in setOf(R.string.settings_section_display, R.string.settings_section_graphics, R.string.settings_section_console_video) } else SECTIONS
+  val expanded = remember { mutableStateMapOf<Int, Boolean>() }
+  var imageExpanded by remember { mutableStateOf(true) }
+  var advancedExpanded by remember { mutableStateOf(false) }
+  val shaderStore = remember { com.rfandango.haku_x.advanced.ShaderStore(context) }
+  var postSelection by remember(gameKey) { mutableStateOf(shaderStore.selected(gameKey)) }
+  var preSelection by remember(gameKey) { mutableStateOf(shaderStore.renderSelected(gameKey)) }
+  androidx.lifecycle.compose.LifecycleResumeEffect(gameKey) {
+    postSelection = shaderStore.selected(gameKey); preSelection = shaderStore.renderSelected(gameKey)
+    onPauseOrDispose {}
   }
   var editing by remember { mutableStateOf<Overridable?>(null) }
   fun hasCompatibilityDefault(item: Overridable) =
@@ -90,26 +101,51 @@ fun GameSettingsScreen(gameKey: String, title: String, onBack: () -> Unit, onAdv
     if (hasCompatibilityDefault(item)) "false" else item.global(prefs)
 
   SubScreen(
-    title = stringResource(R.string.game_settings_title),
+    title = if (graphicsOnly) "Graphics" else stringResource(R.string.game_settings_title),
     subtitle = title,
     onBack = onBack,
     actions = {
       TextButton(
         onClick = {
-          overrides.clear()
-          GameSetting.entries.forEach { values[it] = null }
+          shownSections.flatMap { it.second }.forEach { overrides[it.setting] = null; values[it.setting] = null }
         },
-        enabled = values.values.any { it != null },
-      ) { Text(stringResource(R.string.game_settings_reset)) }
+        enabled = shownSections.flatMap { it.second }.any { values[it.setting] != null },
+      ) { Text(if (graphicsOnly) "Reset display" else stringResource(R.string.game_settings_reset)) }
     },
   ) { padding ->
     Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
-      com.rfandango.haku_x.ui.common.ActionItem(title = "Advanced profile for this game", summary = "CPU, RAM and GPU workarounds", icon = null, onClick = onAdvanced)
-      Hint(stringResource(R.string.game_settings_desc))
-      for ((section, items) in SECTIONS) {
-        Section(stringResource(section))
-        if (section == R.string.settings_section_graphics) {
-          com.rfandango.haku_x.advanced.RenderUpdateControl(gameKey)
+      if (!graphicsOnly) {
+        com.rfandango.haku_x.ui.common.ActionItem(title = "Controls", summary = "Global mappings or game overrides", icon = null) {
+          com.rfandango.haku_x.GameToolsActivity.open(context, gameKey, "controls", title)
+        }
+        com.rfandango.haku_x.ui.common.ActionItem(title = "Graphics", summary = "Display, image processing and compatibility", icon = null) {
+          com.rfandango.haku_x.GameToolsActivity.open(context, gameKey, "graphics", title)
+        }
+      }
+      Hint(if (graphicsOnly) "Display and renderer changes apply next launch. Shader selections apply when you return to the game." else stringResource(R.string.game_settings_desc))
+      if (graphicsOnly) {
+        val shader = postSelection
+        val render = preSelection
+        Hint("Slang: " + shader.preset.substringAfterLast('/').ifEmpty { "Off" } + " · RenderUpdate: " +
+          (com.rfandango.haku_x.advanced.RenderUpdate.mode(render)?.label ?: "Custom"))
+        ListItem(headlineContent = { Text((if (imageExpanded) "▾ " else "▸ ") + "Image processing") }, modifier = Modifier.clickable { imageExpanded = !imageExpanded })
+        if (imageExpanded) {
+          com.rfandango.haku_x.advanced.RenderUpdateControl(gameKey, onSaved = { preSelection = shaderStore.renderSelected(gameKey) })
+          com.rfandango.haku_x.ui.common.ActionItem(title = "Shaders", summary = "Browse packs and presets", icon = null) {
+            com.rfandango.haku_x.ShaderSettingsActivity.open(context, gameKey)
+          }
+        }
+        ListItem(headlineContent = { Text((if (advancedExpanded) "▾ " else "▸ ") + "Compatibility & experimental") }, modifier = Modifier.clickable { advancedExpanded = !advancedExpanded })
+      }
+      if (!graphicsOnly || advancedExpanded) com.rfandango.haku_x.ui.common.ActionItem(title = "Advanced profile for this game", summary = "CPU, RAM and GPU workarounds", icon = null, onClick = onAdvanced)
+      for ((section, items) in shownSections) {
+        if (graphicsOnly) {
+          val open = expanded[section] ?: (section != R.string.settings_section_console_video)
+          ListItem(headlineContent = { Text((if (open) "▾ " else "▸ ") + stringResource(section)) }, modifier = Modifier.clickable { expanded[section] = !open })
+          if (!open) continue
+        } else Section(stringResource(section))
+        if (!graphicsOnly && section == R.string.settings_section_graphics) {
+          com.rfandango.haku_x.advanced.RenderUpdateControl(gameKey, onSaved = { preSelection = shaderStore.renderSelected(gameKey) })
           com.rfandango.haku_x.ui.common.ActionItem(title = "Shaders", summary = "Browse or override this game's preset", icon = null) {
             com.rfandango.haku_x.ShaderSettingsActivity.open(context, gameKey)
           }

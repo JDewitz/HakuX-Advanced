@@ -299,13 +299,23 @@ object Controllers {
     val profiles: Map<String, PadProfile> = emptyMap(),
     val names: Map<String, String> = emptyMap(),
     val fastForwardKey: Int? = KeyEvent.KEYCODE_F9,
+    val gameProfiles: Map<String, PadProfile> = emptyMap(),
   ) {
     /** A controller's mapping: its own, else its model's, else the defaults. */
     fun profileFor(d: InputDevice): PadProfile =
-      profiles[unitKey(d)] ?: profiles[modelKey(d)] ?: defaults(d)
+      profileForKeys(unitKey(d), modelKey(d)) { defaults(d) }
+
+    internal fun profileForKeys(unit: String, model: String, fallback: () -> PadProfile): PadProfile =
+      gameProfiles[unit] ?: gameProfiles[model] ?: profiles[unit] ?: profiles[model] ?: fallback()
 
     /** Whether the controller has a mapping of its own, apart from its model's. */
-    fun hasUnitProfile(d: InputDevice) = profiles.containsKey(unitKey(d))
+    fun hasUnitProfile(d: InputDevice) = hasUnitProfileKeys(unitKey(d), modelKey(d))
+
+    internal fun hasUnitProfileKeys(unit: String, model: String): Boolean = when {
+      unit in gameProfiles -> true
+      model in gameProfiles -> false
+      else -> unit in profiles
+    }
 
     /**
      * The players with a controller plugged in (bit n: player n + 1): player
@@ -358,6 +368,9 @@ object Controllers {
     o.isNull("fastForwardKey") -> null
     else -> o.optInt("fastForwardKey", KeyEvent.KEYCODE_F9).takeIf { it > KeyEvent.KEYCODE_UNKNOWN }
   }
+
+  fun load(context: Context, game: String): Config =
+    load(context).copy(gameProfiles = GameControllerProfiles.of(context, game).activeProfiles())
 
   fun load(context: Context): Config {
     val f = File(context.filesDir, FILE)

@@ -61,6 +61,7 @@
       android:exported="false" />
 
     <activity android:name=".ShaderSettingsActivity" android:exported="false" />
+    <activity android:name=".GameToolsActivity" android:screenOrientation="fullSensor" android:exported="false" />
 
     <!-- The system installer's answers about an update (data/Updates.kt). -->
     <receiver

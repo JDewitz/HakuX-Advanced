@@ -118,10 +118,12 @@ private fun describe(o: PadOut): String {
  * own; the test line shows the Duke as the game will see it.
  */
 @Composable
-fun ControllerMappingScreen(deviceId: Int, onBack: () -> Unit) {
+fun ControllerMappingScreen(deviceId: Int, onBack: () -> Unit, gameKey: String? = null, gameTitle: String? = null) {
   val context = LocalContext.current
   val device = InputDevice.getDevice(deviceId)
-  var config by remember { mutableStateOf(Controllers.load(context)) }
+  val gameStore = remember(gameKey) { gameKey?.let { com.rfandango.haku_x.data.GameControllerProfiles.of(context, it) } }
+  fun loadConfig() = gameKey?.let { Controllers.load(context, it) } ?: Controllers.load(context)
+  var config by remember(gameKey) { mutableStateOf(loadConfig()) }
   var unit by remember { mutableStateOf(device != null && config.hasUnitProfile(device)) }
   var profile by remember { mutableStateOf(device?.let { config.profileFor(it) } ?: Controllers.defaults(null)) }
   var capturing by remember { mutableStateOf<XInput?>(null) }
@@ -133,14 +135,15 @@ fun ControllerMappingScreen(deviceId: Int, onBack: () -> Unit) {
 
   fun store(p: PadProfile, ownUnit: Boolean = unit) {
     val d = device ?: return
-    val profiles = config.profiles.toMutableMap()
+    val profiles = (if (gameKey != null) config.gameProfiles else config.profiles).toMutableMap()
     val names = config.names.toMutableMap()
     profiles.remove(Controllers.unitKey(d))
     val key = if (ownUnit) Controllers.unitKey(d) else Controllers.modelKey(d)
     profiles[key] = p
     names[key] = d.name ?: ""
-    config = config.copy(profiles = profiles, names = names)
-    Controllers.save(context, config)
+    if (gameStore != null) gameStore.save(profiles)
+    else Controllers.save(context, config.copy(profiles = profiles, names = names))
+    config = loadConfig()
     profile = p
   }
 
@@ -148,8 +151,9 @@ fun ControllerMappingScreen(deviceId: Int, onBack: () -> Unit) {
   fun reset() {
     val d = device ?: return
     val key = if (unit) Controllers.unitKey(d) else Controllers.modelKey(d)
-    config = config.copy(profiles = config.profiles - key, names = config.names - key)
-    Controllers.save(context, config)
+    if (gameStore != null) gameStore.save(config.gameProfiles - key)
+    else Controllers.save(context, config.copy(profiles = config.profiles - key, names = config.names - key))
+    config = loadConfig()
     unit = config.hasUnitProfile(d)
     profile = config.profileFor(d)
   }
@@ -200,7 +204,7 @@ fun ControllerMappingScreen(deviceId: Int, onBack: () -> Unit) {
   BackHandler(enabled = capturing != null) { capturing = null }
 
   Box(Modifier.fillMaxSize()) {
-    SubScreen(title = stringResource(R.string.controllers_mapping_title), subtitle = device?.name, onBack = onBack) { padding ->
+    SubScreen(title = stringResource(R.string.controllers_mapping_title), subtitle = listOfNotNull(gameTitle ?: gameKey, device?.name).joinToString(" · "), onBack = onBack) { padding ->
       Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
         if (device == null) {
           EmptyText(stringResource(R.string.controllers_gone))
@@ -229,14 +233,22 @@ fun ControllerMappingScreen(deviceId: Int, onBack: () -> Unit) {
           onChange = { unit = it; store(profile, it) },
         )
         ActionItem(
-          title = stringResource(R.string.controllers_reset),
-          summary = stringResource(R.string.controllers_reset_desc),
+          title = if (gameKey != null) "Use global mapping" else stringResource(R.string.controllers_reset),
+          summary = if (gameKey != null) "Remove this mapping override" else stringResource(R.string.controllers_reset_desc),
           icon = null,
         ) { reset() }
         ActionItem(title = stringResource(R.string.controllers_swap_face), summary = null, icon = null) {
           store(profile.swapFaceButtons())
         }
 
+        Section("Axis direction")
+        for (axis in listOf(XInput.LS_X, XInput.LS_Y, XInput.RS_X, XInput.RS_Y)) {
+          ActionItem(title = "Invert " + stringResource(INPUT_NAMES.getValue(axis)), summary = null, icon = null) {
+            store(profile.copy(bind = profile.bind + (axis to profile.bind[axis].orEmpty().map {
+              if (it is Binding.Axis) it.copy(dir = -it.dir) else it
+            })))
+          }
+        }
         Section(stringResource(R.string.controllers_inputs))
         for (input in XInput.entries) {
           val binds = profile.bind[input].orEmpty()

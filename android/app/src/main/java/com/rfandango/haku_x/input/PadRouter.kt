@@ -29,8 +29,9 @@ class PadRouter(
   private val context: Context,
   private val send: (player: Int, out: PadOut) -> Unit,
   private val rumbleOf: (player: Int) -> Int,
+  private val game: String? = null,
 ) {
-  private var config = Controllers.load(context)
+  private var config = game?.let { Controllers.load(context, it) } ?: Controllers.load(context)
   private val states = HashMap<Int, PadState>()
   private val profiles = HashMap<Int, PadProfile>()
   /** device id -> player */
@@ -40,7 +41,7 @@ class PadRouter(
 
   /** The configuration again (the settings or the menu changed it). */
   fun reload() {
-    config = Controllers.load(context)
+    config = game?.let { Controllers.load(context, it) } ?: Controllers.load(context)
     reassign()
   }
 

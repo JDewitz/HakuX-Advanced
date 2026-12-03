@@ -47,6 +47,7 @@ class LibraryFeatureIndex(private val context: Context) {
     val mods = if (modsFile.exists()) json("mod_choices.json") else JSONObject().apply {
       context.getSharedPreferences(ModChoices.NAME, Context.MODE_PRIVATE).all.forEach { (key, value) -> if (value is Boolean) put(key,value) }
     }
+    val gameControls = json("game_controls.json")
     val patches = com.rfandango.haku_x.patches.PatchStore(context)
     return games.associate { game ->
       val d = info[game.uri]
@@ -59,7 +60,7 @@ class LibraryFeatureIndex(private val context: Context) {
         trainerImported = t != null,
         trainerOptions = t?.options?.count { it == '1' } ?: 0,
         trainerError = trainer.isFailure,
-        customSetup = LibraryMarkers.hasSettings(key,settings) || advanced.optJSONObject("games")?.has(key) == true ||
+        customSetup = (gameControls.optJSONObject(key)?.optBoolean("enabled", false) == true) || LibraryMarkers.hasSettings(key,settings) || advanced.optJSONObject("games")?.has(key) == true ||
           advanced.optJSONObject("shaderGames")?.has(key) == true || LibraryMarkers.hasEnabledMods(key,mods) || patches.configured(key),
       )
     }

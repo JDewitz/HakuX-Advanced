@@ -367,6 +367,14 @@ private fun GameList(
                 onGameSettings(game, disc)
               },
             )
+            DropdownMenuItem(text = { Text("Controls") }, onClick = {
+              menuFor = null
+              com.rfandango.haku_x.GameToolsActivity.open(context, key, "controls", game.title)
+            })
+            DropdownMenuItem(text = { Text("Graphics") }, onClick = {
+              menuFor = null
+              com.rfandango.haku_x.GameToolsActivity.open(context, key, "graphics", game.title)
+            })
             if (hasStates) {
               DropdownMenuItem(
                 text = { Text(stringResource(R.string.library_menu_load_state)) },

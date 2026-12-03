@@ -398,6 +398,7 @@ class NativeCoreActivity : SDLActivity(), InputManager.InputDeviceListener {
       this,
       send = { p, o -> nativeSetPad(p, o.buttons, o.packedAnalog(), o.lx, o.ly, o.rx, o.ry) },
       rumbleOf = { p -> nativeGetRumble(p) },
+      game = gameKey(),
     ).also { it.reassign() }
     (getSystemService(Context.INPUT_SERVICE) as InputManager).registerInputDeviceListener(this, null)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -934,7 +935,8 @@ class NativeCoreActivity : SDLActivity(), InputManager.InputDeviceListener {
   private fun showMenu() {
     if (editorBar != null || menuDialogs > 0) return
     val actions = mutableListOf<Pair<String, () -> Unit>>(
-      "Graphics" to { ShaderSettingsActivity.open(this, gameKey(), returnToGame = true); closePauseWindow?.invoke() },
+      "Controls" to { GameToolsActivity.open(this, gameKey(), "controls"); closePauseWindow?.invoke() },
+      "Graphics" to { GameToolsActivity.open(this, gameKey(), "graphics"); closePauseWindow?.invoke() },
       "Advanced & experimental" to { tools().show() },
       getString(R.string.overlay_menu_edit) to {
         /* The editor operates on the surface itself, after closing this window. */
@@ -943,7 +945,7 @@ class NativeCoreActivity : SDLActivity(), InputManager.InputDeviceListener {
       "Show / hide touch controls" to {
         controlsShown = !(controlsShown ?: !hasGamepad()); updateControllerVisibility()
       },
-      getString(R.string.overlay_menu_controllers) to ::showPlayers,
+      "Player assignments" to ::showPlayers,
     )
     if (runCheats.isNotEmpty()) actions += getString(R.string.overlay_menu_cheats) to ::showCheats
     val exit = if (launchedExternally) R.string.overlay_menu_exit_frontend else R.string.overlay_menu_exit
