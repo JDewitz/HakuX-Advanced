@@ -1,5 +1,12 @@
 # Changelog
 
+## Advanced 5.3 — Controls and Graphics (internal 5.30, code 50)
+
+Per-game controller profiles and direct Controls/Graphics access in the library
+and pause menu. Version code 50. Existing 5.21.1 native compatibility retained.
+See [release notes](docs/releases/5.3.md). Device acceptance pending.
+
+
 ## Advanced 5.21.1 — Super Trooper: Default-on Hotfix (code 48)
 
 - Default Rogue Trooper revision 1 sound-bank compatibility ON, offline and protected online.

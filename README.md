@@ -1,34 +1,46 @@
-# HakuX-Advanced
+# HakuX-Advanced 5.3
 
 An unofficial Android arm64 fork of [rfandango/hakuX](https://github.com/rfandango/hakuX).
 AI was a significant factor in the development of this project.
 Original authors, contributors and dependency licenses retain their attribution.
 
-## Current release candidate
+## Controls and Graphics
 
-**5.21.1 “Super Trooper — Default-on Hotfix”**, based on the confirmed working cache fix.
-Android version: `1.3.0-advanced5.21.1`, versionCode **48**.
-Prepared for an unpublished GitHub draft; protected-online device testing remains pending.
-The earlier offline-only 5.21 release kit is superseded.
-See [release notes](docs/releases/5.21.md) and [compatibility](docs/COMPATIBILITY.md).
+5.3 adds per-game controller profiles and easier access to graphics settings.
+Open a game's menu in the library, or pause a running game, and choose **Controls**
+or **Graphics**.
 
-Install the signed arm64 APK over Advanced. The separately installed 5.2.h
-experimental app is a different package and keeps separate data/settings.
+- Controls inherit global mappings until customized. Disable customization to keep
+  mappings saved while using global settings; Reset to global removes only that
+  game's mappings. Player assignments, hotkeys and touch layout remain global.
+- Mapping edits reload when returning to gameplay. Axis inversion, deadzones,
+  thresholds, face-button swap and input testing are available.
+- Graphics groups display/render settings, RenderUpdate, Slang shaders, console
+  video and compatibility access. Startup settings require a cold launch.
+- Reset display affects the displayed graphics overrides. Shader and Advanced
+  resets are separate. A selected shader does not guarantee GPU compatibility.
 
-For Rogue Trooper revision 1 (`5343000E.1`),
-**Sound bank loading fix** activates automatically. Cold start after updating. It is on by default; an explicit OFF choice is retained. Online protection may stay on; trainers remain blocked.
-See [compatibility and test notes](docs/COMPATIBILITY.md).
+## Installation
 
-## Features
+Install the signed arm64 APK over the existing Advanced app. Android version is
+`1.3.0-advanced5.30`, version code **50**; package is `com.rfandango.haku_x.themes`.
+The release is branded 5.3; internal version 5.30 sorts after 5.21.1 for updates.
+The original signing certificate is retained. Back up saves and settings first.
 
-- Advanced rendering and Slang shaders, shader browsing and pack management.
-- Mappable emulator hotkeys, performance HUD and screenshot save-state browser.
-- Shared importable themes, game-library layouts, trainer indexing and game mods.
-- Per-game compatibility profiles and protected online mode with trainer blocking.
+The native emulator and bundled compatibility assets are unchanged from 5.21.1.
+Existing Halo, Jade Empire, Republic Commando and Rogue Trooper compatibility
+behavior is retained. Online protection continues to block trainers.
 
-[Changelog](CHANGELOG.md) · [Compatibility](docs/COMPATIBILITY.md) ·
-[Mod format](mods/README.md) ·
+## Validation and limits
+
+Automated build/signature results accompany the APK in `VALIDATION-5.3.json`.
+Physical-device acceptance of the new controls/graphics workflow is pending.
+Check two games with different mappings, persistence after restart, disable/reset,
+controller reconnect, and graphics changes after returning to gameplay.
+Regression-test the four compatibility titles and trainer blocking online.
+
+No renderer speed increase or new game-compatibility fix is claimed in 5.3.
+
+[Changelog](CHANGELOG.md) · [Release notes](docs/releases/5.3.md) ·
+[Compatibility](docs/COMPATIBILITY.md) · [Mod format](mods/README.md) ·
 [Rendering reference](docs/EXPERIMENTAL5.2.md)
-
-Test feedback: device/driver, game revision, option on/off and result.
-Publishing instructions are included in the separate release kit.
