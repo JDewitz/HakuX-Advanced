@@ -1,0 +1,13 @@
+{
+  "release": "5.3",
+  "internal_version": "1.3.0-advanced5.30",
+  "version_code": 50,
+  "status": "accepted",
+  "accepted_on": "2026-12-10",
+  "accepted_by": "project owner",
+  "evidence": "Explicit user instruction: mark this as accepted.",
+  "device_details": "Not specified in acceptance instruction; no additional device claims inferred.",
+  "apk_build_commit": "3164e3b086212051351c3578620a1d3917db285a",
+  "apk_sha256": "e76e39df6ba9f00ba0912a08f55798bdbab408a227f24d44d430cefaa67ea6ac",
+  "packaging_change": "Documentation/acceptance only; signed APK reused without modification."
+}

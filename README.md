@@ -34,7 +34,8 @@ behavior is retained. Online protection continues to block trainers.
 ## Validation and limits
 
 Automated build/signature results accompany the APK in `VALIDATION-5.3.json`.
-Physical-device acceptance of the new controls/graphics workflow is pending.
+Release 5.3 was accepted by the project owner on December 10, 2026.
+Device-specific results were not supplied with that acceptance.
 Check two games with different mappings, persistence after restart, disable/reset,
 controller reconnect, and graphics changes after returning to gameplay.
 Regression-test the four compatibility titles and trainer blocking online.

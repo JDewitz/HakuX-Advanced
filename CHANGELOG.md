@@ -4,7 +4,7 @@
 
 Per-game controller profiles and direct Controls/Graphics access in the library
 and pause menu. Version code 50. Existing 5.21.1 native compatibility retained.
-See [release notes](docs/releases/5.3.md). Device acceptance pending.
+See [release notes](docs/releases/5.3.md). Accepted by the project owner on December 10, 2026.
 
 
 ## Advanced 5.21.1 — Super Trooper: Default-on Hotfix (code 48)
